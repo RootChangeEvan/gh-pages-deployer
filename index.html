@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Pages Deployer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f12;
+    --surface: #161a1f;
+    --surface2: #1e2329;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e8e3dc;
+    --text2: rgba(232,227,220,0.55);
+    --text3: rgba(232,227,220,0.3);
+    --green: #3dd68c;
+    --green-dim: rgba(61,214,140,0.12);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.1);
+    --red: #f06a6a;
+    --red-dim: rgba(240,106,106,0.1);
+    --blue: #5a9aba;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px 80px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  header {
+    margin-bottom: 40px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--green);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 18px;
+  }
+
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 7px;
+  }
+
+  input[type=text], input[type=password] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus { border-color: var(--green); }
+
+  .drop-zone {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px dashed var(--border2);
+    border-radius: 8px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .drop-zone:hover, .drop-zone.over {
+    border-color: var(--green);
+    background: rgba(61,214,140,0.04);
+  }
+
+  .drop-zone input[type=file] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+
+  .drop-icon { font-size: 24px; margin-bottom: 8px; }
+
+  .drop-text {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .drop-text strong { color: var(--green); font-weight: 500; }
+
+  .file-chosen {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: var(--green-dim);
+    border: 1px solid rgba(61,214,140,0.2);
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--green);
+    margin-top: 10px;
+    word-break: break-all;
+  }
+
+  .file-chosen.show { display: flex; }
+
+  .hint {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 7px;
+    line-height: 1.5;
+  }
+
+  .hint a { color: var(--blue); text-decoration: none; }
+  .hint a:hover { text-decoration: underline; }
+
+  .key-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .key-row input { flex: 1; }
+
+  .toggle-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 0 13px;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: color 0.15s;
+  }
+
+  .toggle-btn:hover { color: var(--text); }
+
+  .deploy-btn {
+    width: 100%;
+    background: var(--green);
+    color: #0a1a12;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    margin-top: 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .deploy-btn:hover { opacity: 0.9; }
+  .deploy-btn:active { transform: scale(0.99); }
+  .deploy-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* Progress */
+  .progress {
+    display: none;
+    margin-top: 20px;
+  }
+
+  .progress.show { display: block; }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .step:last-child { border-bottom: none; }
+
+  .step-icon {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    margin-top: 1px;
+  }
+
+  .step-icon.pending { background: var(--surface2); color: var(--text3); border: 1px solid var(--border2); }
+  .step-icon.running { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,166,35,0.2); animation: pulse 1s infinite; }
+  .step-icon.done { background: var(--green-dim); color: var(--green); border: 1px solid rgba(61,214,140,0.2); }
+  .step-icon.error { background: var(--red-dim); color: var(--red); border: 1px solid rgba(240,106,106,0.2); }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  .step-label { color: var(--text); font-weight: 400; }
+  .step-detail { font-size: 11px; color: var(--text3); margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+  .result-card {
+    display: none;
+    background: var(--green-dim);
+    border: 1px solid rgba(61,214,140,0.2);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-top: 16px;
+  }
+
+  .result-card.show { display: block; }
+  .result-card.error-card { background: var(--red-dim); border-color: rgba(240,106,106,0.2); }
+
+  .result-url {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--green);
+    word-break: break-all;
+    margin: 8px 0 14px;
+  }
+
+  .copy-btn {
+    background: rgba(61,214,140,0.15);
+    border: 1px solid rgba(61,214,140,0.25);
+    border-radius: 7px;
+    color: var(--green);
+    padding: 7px 14px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .copy-btn:hover { background: rgba(61,214,140,0.25); }
+
+  .error-msg {
+    font-size: 12px;
+    color: var(--red);
+    font-family: 'DM Mono', monospace;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🚀</div>
+      <h1>GitHub Pages Deployer</h1>
+    </div>
+    <p class="subtitle">Drop an HTML file, fill in the details, and your site goes live automatically.</p>
+  </header>
+
+  <!-- Token -->
+  <div class="card">
+    <div class="card-title">GitHub Access</div>
+    <div class="field">
+      <label>GitHub Username</label>
+      <input type="text" id="username" value="RootChangeEvan" placeholder="your-username">
+    </div>
+    <div class="field">
+      <label>Personal Access Token</label>
+      <div class="key-row">
+        <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+        <button class="toggle-btn" onclick="toggleToken()">👁</button>
+      </div>
+      <p class="hint">
+        Need a token? <a href="https://github.com/settings/tokens/new?scopes=repo,pages&description=Pages+Deployer" target="_blank">Create one here</a> — check <strong>repo</strong> and <strong>pages</strong> scopes. It's saved in your browser only.
+      </p>
+    </div>
+  </div>
+
+  <!-- Project -->
+  <div class="card">
+    <div class="card-title">Project</div>
+    <div class="field">
+      <label>Repository Name <span style="color:var(--text3)">(no spaces)</span></label>
+      <input type="text" id="reponame" placeholder="my-project-name">
+    </div>
+    <div class="field">
+      <label>HTML File</label>
+      <div class="drop-zone" id="dropzone">
+        <input type="file" accept=".html" id="fileInput" onchange="handleFile(this.files[0])">
+        <div class="drop-icon">📄</div>
+        <div class="drop-text">Drop your <strong>.html file</strong> here or click to browse</div>
+      </div>
+      <div class="file-chosen" id="fileChosen">
+        <span>✓</span>
+        <span id="fileName"></span>
+      </div>
+    </div>
+  </div>
+
+  <button class="deploy-btn" id="deployBtn" onclick="deploy()">Deploy to GitHub Pages →</button>
+
+  <!-- Progress -->
+  <div class="progress" id="progress">
+    <div class="card" style="padding:18px 22px;">
+      <div class="card-title">Deploying</div>
+      <div class="step" id="s1">
+        <div class="step-icon pending" id="s1i">1</div>
+        <div><div class="step-label">Create repository</div><div class="step-detail" id="s1d"></div></div>
+      </div>
+      <div class="step" id="s2">
+        <div class="step-icon pending" id="s2i">2</div>
+        <div><div class="step-label">Push HTML file</div><div class="step-detail" id="s2d"></div></div>
+      </div>
+      <div class="step" id="s3">
+        <div class="step-icon pending" id="s3i">3</div>
+        <div><div class="step-label">Enable GitHub Pages</div><div class="step-detail" id="s3d"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard">
+    <div style="font-size:13px;font-weight:600;color:var(--green);">🎉 Site deployed!</div>
+    <div class="result-url" id="resultUrl"></div>
+    <div style="font-size:11px;color:rgba(61,214,140,0.6);margin-bottom:12px;">Usually live within 60 seconds</div>
+    <button class="copy-btn" onclick="copyUrl()">Copy URL</button>
+    <button class="copy-btn" onclick="openUrl()" style="margin-left:8px;">Open site ↗</button>
+  </div>
+
+  <div class="result-card error-card" id="errorCard">
+    <div style="font-size:13px;font-weight:600;color:var(--red);">Deploy failed</div>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+</div>
+
+<script>
+  let fileContent = null;
+  let siteUrl = '';
+
+  // Persist token
+  const savedToken = localStorage.getItem('gh_deploy_token');
+  if(savedToken) document.getElementById('token').value = savedToken;
+  const savedUser = localStorage.getItem('gh_deploy_user');
+  if(savedUser) document.getElementById('username').value = savedUser;
+
+  document.getElementById('token').addEventListener('change', e => localStorage.setItem('gh_deploy_token', e.target.value));
+  document.getElementById('username').addEventListener('change', e => localStorage.setItem('gh_deploy_user', e.target.value));
+
+  function toggleToken(){
+    const el = document.getElementById('token');
+    el.type = el.type === 'password' ? 'text' : 'password';
+  }
+
+  // Drag and drop
+  const dz = document.getElementById('dropzone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('over');
+    if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  function handleFile(file){
+    if(!file || !file.name.endsWith('.html')){ alert('Please select an HTML file.'); return; }
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileChosen').classList.add('show');
+    const reader = new FileReader();
+    reader.onload = e => { fileContent = btoa(unescape(encodeURIComponent(e.target.result))); };
+    reader.readAsText(file);
+    // Auto-suggest repo name from filename
+    if(!document.getElementById('reponame').value){
+      const suggested = file.name.replace(/\.html$/i,'').replace(/[\s_]+/g,'-').replace(/[^a-z0-9-]/gi,'').toLowerCase();
+      document.getElementById('reponame').value = suggested;
+    }
+  }
+
+  function setStep(n, state, detail=''){
+    const icon = document.getElementById('s'+n+'i');
+    const det = document.getElementById('s'+n+'d');
+    icon.className = 'step-icon ' + state;
+    icon.textContent = state === 'done' ? '✓' : state === 'error' ? '✗' : state === 'running' ? '…' : n;
+    if(det) det.textContent = detail;
+  }
+
+  async function ghFetch(path, method='GET', body=null, token, user){
+    const opts = {
+      method,
+      headers: {
+        'Authorization': 'token ' + token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      }
+    };
+    if(body) opts.body = JSON.stringify(body);
+    const res = await fetch('https://api.github.com' + path, opts);
+    const data = await res.json().catch(()=>({}));
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  async function deploy(){
+    const token = document.getElementById('token').value.trim();
+    const user = document.getElementById('username').value.trim();
+    const repo = document.getElementById('reponame').value.trim();
+
+    if(!token){ alert('Please enter your GitHub Personal Access Token.'); return; }
+    if(!user){ alert('Please enter your GitHub username.'); return; }
+    if(!repo){ alert('Please enter a repository name.'); return; }
+    if(!fileContent){ alert('Please select an HTML file.'); return; }
+    if(!/^[a-z0-9_.-]+$/i.test(repo)){ alert('Repo name can only contain letters, numbers, hyphens, underscores, and dots.'); return; }
+
+    const btn = document.getElementById('deployBtn');
+    btn.disabled = true;
+    document.getElementById('progress').classList.add('show');
+    document.getElementById('resultCard').classList.remove('show');
+    document.getElementById('errorCard').classList.remove('show');
+
+    try {
+      // Step 1: Create repo
+      setStep(1, 'running', 'Creating ' + user + '/' + repo);
+      const createRes = await ghFetch('/user/repos', 'POST', {
+        name: repo, private: false, auto_init: false,
+        description: 'Deployed via GitHub Pages Deployer'
+      }, token, user);
+
+      if(!createRes.ok && createRes.status !== 422){
+        throw new Error('Could not create repo: ' + (createRes.data.message || createRes.status));
+      }
+      if(createRes.status === 422){
+        setStep(1, 'done', 'Repo already exists — using it');
+      } else {
+        setStep(1, 'done', 'github.com/' + user + '/' + repo);
+      }
+      await sleep(600);
+
+      // Step 2: Push file
+      setStep(2, 'running', 'Uploading index.html...');
+      // Check if file exists (for updates)
+      let sha = null;
+      const existing = await ghFetch('/repos/'+user+'/'+repo+'/contents/index.html', 'GET', null, token, user);
+      if(existing.ok) sha = existing.data.sha;
+
+      const pushRes = await ghFetch('/repos/'+user+'/'+repo+'/contents/index.html', 'PUT', {
+        message: 'Deploy via GitHub Pages Deployer',
+        content: fileContent,
+        ...(sha ? {sha} : {})
+      }, token, user);
+
+      if(!pushRes.ok) throw new Error('Could not push file: ' + (pushRes.data.message || pushRes.status));
+      setStep(2, 'done', 'index.html committed to main');
+      await sleep(800);
+
+      // Step 3: Enable Pages
+      setStep(3, 'running', 'Enabling GitHub Pages...');
+      const pagesRes = await ghFetch('/repos/'+user+'/'+repo+'/pages', 'POST', {
+        source: { branch: 'main', path: '/' }
+      }, token, user);
+
+      if(!pagesRes.ok && pagesRes.status !== 409){
+        throw new Error('Could not enable Pages: ' + (pagesRes.data.message || pagesRes.status));
+      }
+
+      siteUrl = 'https://' + user + '.github.io/' + repo;
+      setStep(3, 'done', siteUrl);
+
+      document.getElementById('resultUrl').textContent = siteUrl;
+      document.getElementById('resultCard').classList.add('show');
+
+    } catch(err) {
+      document.getElementById('errorMsg').textContent = err.message;
+      document.getElementById('errorCard').classList.add('show');
+      // Mark any running step as error
+      [1,2,3].forEach(n => {
+        if(document.getElementById('s'+n+'i').classList.contains('running')) setStep(n, 'error');
+      });
+    }
+
+    btn.disabled = false;
+  }
+
+  function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+  function copyUrl(){
+    navigator.clipboard.writeText(siteUrl).then(() => {
+      const btn = event.target;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy URL', 2000);
+    });
+  }
+
+  function openUrl(){ window.open(siteUrl, '_blank'); }
+</script>
+</body>
+</html>
